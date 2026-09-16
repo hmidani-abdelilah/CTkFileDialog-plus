@@ -1,4 +1,11 @@
 <h1 align="center">CTkFileDialog</h1>
+<div align="center">
+    
+[![Python](https://img.shields.io/badge/Python-3.14-blueviolet.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![MIT License](https://img.shields.io/badge/License-MIT-orange.svg?logo=MIT)](https://github.com/hmidani-abdelilah/CTkFileDialog-plus?tab=MIT-1-ov-file)
+[![PyPI](https://img.shields.io/badge/PyPI%20Project-775A9.svg?logo=PyPI)](https://pypi.org/project/CTkFileDialog-plus/)
+[![PyPI Downloads](https://static.pepy.tech/personalized-badge/ctkfiledialog-plus?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLUE&right_color=GREEN&left_text=PyPI%20downloads)](https://pepy.tech/projects/ctkfiledialog-plus)
+[![Bugs Report](https://img.shields.io/badge/Issues-Report%20a%20bug-important?logo=github&logoColor=white)](https://github.com/hmidani-abdelilah/CTkFileDialog-plus/issues) </div>
 
 <h3 align="center">A modern and fully customizable File Dialog for CustomTkinter — a must-have extension pack!</h3>
 
