@@ -143,6 +143,18 @@ class MiniDialog:
             side=ctk.RIGHT, padx=10
         )
 
+        if self.method in ("asksaveasfilename", "asksaveasfile"):
+            filename_frame = ctk.CTkFrame(self.frame)
+            filename_frame.pack(side=ctk.BOTTOM, fill=ctk.X, padx=10, pady=(0, 10))
+            ctk.CTkLabel(filename_frame, text="File name:").pack(
+                side=ctk.LEFT, padx=(0, 10)
+            )
+            self.filename_entry = ctk.CTkEntry(
+                filename_frame, placeholder_text="Enter file name..."
+            )
+            self.filename_entry.pack(expand=True, fill=ctk.X, side=ctk.LEFT)
+            self.filename_entry.bind("<Return>", lambda _: self._on_select())
+
     def _build_center(self) -> None:
         self.tree_frame = ctk.CTkFrame(self.frame)
         self.tree_frame.pack(fill=ctk.BOTH, expand=True, padx=10, pady=5)
@@ -326,7 +338,18 @@ class MiniDialog:
             self.master.destroy()
 
     def _on_select(self) -> None:
-        path = self.path_entry.get().strip() if hasattr(self, "path_entry") else ""
+        if self.method in ("asksaveasfilename", "asksaveasfile"):
+            filename = self.filename_entry.get().strip()
+            if not filename:
+                return
+            directory = self.path_entry.get().strip()
+            if os.path.isfile(directory):
+                directory = os.path.dirname(directory)
+            path = os.path.expanduser(os.path.expandvars(filename))
+            if not os.path.isabs(path):
+                path = os.path.join(directory or self.initial_dir, path)
+        else:
+            path = self.path_entry.get().strip() if hasattr(self, "path_entry") else ""
         if path:
             path = os.path.abspath(os.path.expandvars(os.path.expanduser(path)))
             if not os.path.dirname(path):
@@ -436,6 +459,10 @@ class MiniDialog:
             self.path_entry.delete(0, ctk.END)
             self.path_entry.insert(0, self.selected_item)
             self.list_files()
+            return
+        if self.method in ("asksaveasfilename", "asksaveasfile"):
+            self.filename_entry.delete(0, ctk.END)
+            self.filename_entry.insert(0, os.path.basename(self.selected_item))
             return
         self.path_entry.delete(0, ctk.END)
         self.path_entry.insert(0, self.selected_item)

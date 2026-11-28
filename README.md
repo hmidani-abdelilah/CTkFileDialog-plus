@@ -335,6 +335,9 @@ def save_as_filename():
 # You can also auto-append an extension if the user doesn't type one:
 # path = asksaveasfilename(autocomplete=True, defaultext=".txt")
 
+# Save dialogs provide separate fields for the destination folder and file name
+# in both Default and Mini styles.
+
 app = ctk.CTk()
 app.title("asksaveasfilename Demo")
 app.geometry("500x200")

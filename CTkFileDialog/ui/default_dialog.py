@@ -122,11 +122,29 @@ class DrawApp:
 
     def close_app(self) -> None:
         if self.method in ("asksaveasfilename", "asksaveasfile"):
-            if not os.path.isdir(self.PathEntry.get()):
-                self.selected_file = self.PathEntry.get()
-                self.protocol_windows()
-                self.app.destroy()
+            filename = self.FileNameEntry.get().strip()
+            if not filename:
                 return
+            path = os.path.expanduser(os.path.expandvars(filename))
+            if not os.path.isabs(path):
+                path = os.path.join(self.current_path, path)
+            path = os.path.abspath(path)
+            if os.path.isdir(path):
+                return
+            if os.path.exists(path):
+                msg = CTkMessagebox(
+                    message="This file exists. Do you want to overwrite it?",
+                    icon="warning",
+                    title="Warning",
+                    option_1="Yes",
+                    option_2="No",
+                )
+                if msg.get() == "No":
+                    return
+            self.selected_file = path
+            self.protocol_windows()
+            self.app.destroy()
+            return
 
         if self._temp_item:
             self.protocol_windows()
@@ -194,17 +212,10 @@ class DrawApp:
                 return
 
             if self.method in ("asksaveasfile", "asksaveasfilename"):
-                if os.path.isfile(path):
-                    msg = CTkMessagebox(
-                        message="This file exists. Do you want to overwrite it?",
-                        icon="warning",
-                        title="Warning",
-                        option_1="Yes",
-                        option_2="No",
-                    )
-                    if msg.get() == "No":
-                        return
-                self._temp_item = path
+                self.current_path = os.path.dirname(path)
+                self.update_entry(path=self.current_path)
+                self.FileNameEntry.delete(0, ctk.END)
+                self.FileNameEntry.insert(0, os.path.basename(path))
                 self.close_app()
                 return
 
@@ -312,6 +323,18 @@ class DrawApp:
             ),
         )
         self.PathEntry.bind("<Alt-Left>", lambda e: self.btn_back(master=master))
+
+        if self.method in ("asksaveasfilename", "asksaveasfile"):
+            filename_frame = ctk.CTkFrame(master=master, fg_color="transparent")
+            filename_frame.pack(side="bottom", fill="x", padx=10, pady=10)
+            ctk.CTkLabel(filename_frame, text="File name:").pack(
+                side="left", padx=(0, 10)
+            )
+            self.FileNameEntry = ctk.CTkEntry(
+                master=filename_frame, placeholder_text="Enter file name..."
+            )
+            self.FileNameEntry.pack(side="left", fill="x", expand=True)
+            self.FileNameEntry.bind("<Return>", lambda _: self.close_app())
 
         ctk.CTkButton(
             master=top,
